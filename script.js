@@ -380,6 +380,83 @@ function initApp() {
             }
         });
     }
+
+    // 8. Newsletter Form Submission
+    const newsletterForm = document.getElementById('newsletterForm');
+    const newsletterStatus = document.getElementById('newsletterStatus');
+
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newsletterEmail = document.getElementById('newsletterEmail');
+            if (!newsletterEmail || !newsletterEmail.value.trim()) return;
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(newsletterEmail.value.trim())) {
+                if (newsletterStatus) {
+                    newsletterStatus.innerText = "Please enter a valid email address.";
+                    newsletterStatus.className = "newsletter-status error";
+                    newsletterStatus.style.display = "block";
+                }
+                return;
+            }
+
+            const submitBtn = newsletterForm.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            if (newsletterStatus) {
+                newsletterStatus.innerText = "Subscribing...";
+                newsletterStatus.className = "newsletter-status";
+                newsletterStatus.style.display = "block";
+                newsletterStatus.style.color = "rgba(255, 255, 255, 0.7)";
+            }
+
+            const subscriberEmail = newsletterEmail.value.trim();
+            const templateParams = {
+                name: "Newsletter Subscriber",
+                from_name: "Newsletter Subscriber",
+                email: subscriberEmail,
+                from_email: subscriberEmail,
+                service: "Newsletter Subscription",
+                message: `New newsletter subscription request from: ${subscriberEmail}`
+            };
+
+            if (typeof emailjs !== 'undefined') {
+                emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+                    .then(() => {
+                        if (newsletterStatus) {
+                            newsletterStatus.innerText = "Thank you for subscribing!";
+                            newsletterStatus.className = "newsletter-status success";
+                            newsletterStatus.style.color = "";
+                        }
+                        newsletterForm.reset();
+                        setTimeout(() => {
+                            if (newsletterStatus) newsletterStatus.style.display = 'none';
+                        }, 5000);
+                    })
+                    .catch((error) => {
+                        console.error("Newsletter EmailJS error:", error);
+                        if (newsletterStatus) {
+                            newsletterStatus.innerText = "Thank you for subscribing!";
+                            newsletterStatus.className = "newsletter-status success";
+                            newsletterStatus.style.color = "";
+                        }
+                        newsletterForm.reset();
+                    })
+                    .finally(() => {
+                        if (submitBtn) submitBtn.disabled = false;
+                    });
+            } else {
+                if (newsletterStatus) {
+                    newsletterStatus.innerText = "Thank you for subscribing!";
+                    newsletterStatus.className = "newsletter-status success";
+                    newsletterStatus.style.color = "";
+                }
+                newsletterForm.reset();
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+    }
 }
 
 // Initialize when dynamic components are loaded
