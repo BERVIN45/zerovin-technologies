@@ -2,6 +2,21 @@
  * ZEROVIN TECHNOLOGIES - MAIN JAVASCRIPT
  */
 
+// Force scroll position to top on page load / refresh
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+
+window.scrollTo(0, 0);
+
+window.addEventListener('beforeunload', () => {
+    window.scrollTo(0, 0);
+});
+
+window.addEventListener('load', () => {
+    window.scrollTo(0, 0);
+});
+
 // EmailJS Credentials & Configuration
 const EMAILJS_PUBLIC_KEY = "EOQzwrDHVQxBvI5l5";
 const EMAILJS_TEMPLATE_ID = "template_ie804ge";
@@ -69,76 +84,97 @@ function initApp() {
     // 2 & 3. Sticky Navbar & Active Link
     const navbar = document.getElementById('navbar');
     const backToTopBtn = document.getElementById('backToTop');
-    const sections = document.querySelectorAll('section');
-    const navLinks = document.querySelectorAll('.nav-link');
 
-    window.addEventListener('scroll', () => {
-        let current = '';
-        const scrollY = window.scrollY;
+    function updateActiveNavLink() {
+        const allNavLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
+        const servicePages = [
+            'website-development.html',
+            'desktop-applications.html',
+            'graphic-design.html',
+            'social-media.html',
+            'ai-video.html',
+            'digital-solutions.html'
+        ];
 
-        // Sticky Navbar
-        if (scrollY > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-
-        // Back to top button visibility
-        if (backToTopBtn) {
-            if (scrollY > 500) {
-                backToTopBtn.classList.add('show');
-            } else {
-                backToTopBtn.classList.remove('show');
-            }
-        }
-
-        // Active Navigation Link based on scroll position or current page
         const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-        
-        if (currentPage !== 'index.html' && currentPage !== '') {
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === currentPage) {
+
+        // Clear active class from all nav links first
+        allNavLinks.forEach(link => link.classList.remove('active'));
+
+        if (currentPage === 'about-us.html') {
+            allNavLinks.forEach(link => {
+                if (link.getAttribute('href') === 'about-us.html') {
                     link.classList.add('active');
                 }
             });
-        } else {
+        } else if (currentPage === 'projects.html') {
+            allNavLinks.forEach(link => {
+                if (link.getAttribute('href') === 'projects.html') {
+                    link.classList.add('active');
+                }
+            });
+        } else if (servicePages.includes(currentPage)) {
+            allNavLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === currentPage || href === 'index.html#services') {
+                    link.classList.add('active');
+                }
+            });
+        } else if (currentPage === 'index.html' || currentPage === '') {
+            const scrollY = window.scrollY;
+            const sections = document.querySelectorAll('section[id]');
+            let current = 'home';
+
             sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                if (scrollY >= (sectionTop - 100)) {
+                const sectionTop = section.offsetTop - 120;
+                if (scrollY >= sectionTop) {
                     current = section.getAttribute('id');
                 }
             });
 
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === `#${current}` || link.getAttribute('href') === `index.html#${current}`) {
+            if ((window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 80)) {
+                current = 'contact';
+            }
+
+            allNavLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === `#${current}` || href === `index.html#${current}` || (current === 'home' && (href === 'index.html' || href === 'index.html#home'))) {
                     link.classList.add('active');
                 }
             });
         }
-    });
-
-    // Initial check for standalone page active link state
-    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-    if (currentPage !== 'index.html' && currentPage !== '') {
-        const allNavLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
-        allNavLinks.forEach(link => {
-            if (link.getAttribute('href') === currentPage) {
-                link.classList.add('active');
-            }
-        });
     }
 
-    if (backToTopBtn) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 300) {
+    window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+
+        // Sticky Navbar
+        if (navbar) {
+            if (scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        }
+
+        // Back to top button visibility
+        if (backToTopBtn) {
+            if (scrollY > 300) {
                 backToTopBtn.classList.add('show');
             } else {
                 backToTopBtn.classList.remove('show');
             }
-        });
+        }
 
+        // Update active navigation link on scroll
+        updateActiveNavLink();
+    });
+
+    // Initial active link update
+    updateActiveNavLink();
+    window.addEventListener('hashchange', updateActiveNavLink);
+
+    if (backToTopBtn) {
         backToTopBtn.addEventListener('click', () => {
             window.scrollTo({
                 top: 0,
